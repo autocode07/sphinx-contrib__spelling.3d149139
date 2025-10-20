@@ -94,9 +94,6 @@ class SpellingBuilder(Builder):
         # names, so look through them and import the referenced class
         # and use that in the checker.
         for filter in filters:
-            if not isinstance(filter, str):
-                yield filter
-                continue
             module_name, _, class_name = filter.rpartition('.')
             mod = importlib.import_module(module_name)
             yield getattr(mod, class_name)
