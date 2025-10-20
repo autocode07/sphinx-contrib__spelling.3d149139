@@ -132,8 +132,6 @@ class SpellingBuilder(Builder):
                 long_word_file = os.path.join(self.srcdir, word_file)
                 logger.info('Adding contents of {} to custom word list'.format(
                     long_word_file))
-                with io.open(long_word_file, 'r', encoding='UTF-8') as infile:
-                    infile_contents = infile.readlines()
                 outfile.writelines(infile_contents)
 
                 # Check for newline, and add one if not present
