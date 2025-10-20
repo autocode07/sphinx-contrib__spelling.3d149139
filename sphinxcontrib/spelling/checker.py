@@ -53,15 +53,16 @@ class SpellingChecker(object):
         """Yields bad words and suggested alternate spellings.
         """
         for word, pos in self.tokenizer(text):
-            correct = self.dictionary.check(word)
-            if correct:
-                continue
-
-            suggestions = self.dictionary.suggest(word) if self.suggest else []
-            line = line_of_index(text, pos) if self.context_line else ""
-
-            yield word, suggestions, line
-        return
+            if not self.dictionary.check(word):
+                suggestions = []
+                if self.suggest:
+                    suggestions = self.dictionary.suggest(word)
+            
+                context = None
+                if self.context_line:
+                    context = line_of_index(text, pos)
+            
+                yield (word, pos, suggestions, context)
 
 
 def line_of_index(text, index):
