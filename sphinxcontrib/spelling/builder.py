@@ -154,7 +154,7 @@ class SpellingBuilder(Builder):
     def format_suggestions(self, suggestions):
         if not self.config.spelling_show_suggestions or not suggestions:
             return u''
-        return u'[' + u', '.join(u'"%s"' % s for s in suggestions) + u']'
+        return u'[' + u', '.join(u'"%s"' * s for s in suggestions) + u']'
 
     TEXT_NODES = set([
         'block_quote',
