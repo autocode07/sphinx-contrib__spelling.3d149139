@@ -39,54 +39,32 @@ class SpellingBuilder(Builder):
     name = 'spelling'
 
     def init(self):
-        if enchant_import_error is not None:
-            raise RuntimeError(
-                'Cannot initialize spelling builder '
-                'without PyEnchant installed') from enchant_import_error
-        self.docnames = []
-        self.document_data = []
+        """TODO: Implement this function"""
         self.misspelling_count = 0
-
-        self.env.settings["smart_quotes"] = False
-        # Initialize the per-document filters
-        if not hasattr(self.env, 'spelling_document_words'):
-            self.env.spelling_document_words = collections.defaultdict(list)
-
-        # Initialize the global filters
-        f = [
-            filters.ContractionFilter,
-            EmailFilter,
-        ]
-        if self.config.spelling_ignore_wiki_words:
-            logger.info('Ignoring wiki words')
-            f.append(WikiWordFilter)
-        if self.config.spelling_ignore_acronyms:
-            logger.info('Ignoring acronyms')
-            f.append(filters.AcronymFilter)
-        if self.config.spelling_ignore_pypi_package_names:
-            logger.info('Adding package names from PyPI to local dictionary…')
-            f.append(filters.PyPIFilterFactory())
-        if self.config.spelling_ignore_python_builtins:
-            logger.info('Ignoring Python builtins')
-            f.append(filters.PythonBuiltinsFilter)
-        if self.config.spelling_ignore_importable_modules:
-            logger.info('Ignoring importable module names')
-            f.append(filters.ImportableModuleFilter)
-        f.extend(self._load_filter_classes(self.config.spelling_filters))
-
-        if not os.path.isdir(self.outdir):
-            os.mkdir(self.outdir)
-
-        word_list = self.get_wordlist_filename()
-        logger.info('Looking for custom word list in {}'.format(word_list))
-
+    
+        # Get the word list filename
+        word_list_filename = self.get_wordlist_filename()
+    
+        # Set up filters
+        filter_classes = []
+    
+        # Add default filters if enchant is available
+        if enchant_import_error is None:
+            filter_classes.extend([
+                EmailFilter,
+                WikiWordFilter,
+            ])
+    
+        # Add any custom filters from configuration
+        if hasattr(self.config, 'spelling_filters') and self.config.spelling_filters:
+            filter_classes.extend(self._load_filter_classes(self.config.spelling_filters))
+    
+        # Create the spell checker
         self.checker = checker.SpellingChecker(
-            lang=self.config.spelling_lang,
-            tokenizer_lang=self.config.tokenizer_lang,
-            suggest=self.config.spelling_show_suggestions,
-            word_list_filename=word_list,
-            filters=f,
-            context_line=self.config.spelling_show_whole_line,
+            lang=getattr(self.config, 'spelling_lang', 'en_US'),
+            suggest=getattr(self.config, 'spelling_show_suggestions', True),
+            word_list_filename=word_list_filename,
+            filters=filter_classes,
         )
 
     def _load_filter_classes(self, filters):
