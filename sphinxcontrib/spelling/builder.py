@@ -148,9 +148,6 @@ class SpellingBuilder(Builder):
     def prepare_writing(self, docnames):
         return
 
-    def get_target_uri(self, docname, typ=None):
-        return ''
-
     def format_suggestions(self, suggestions):
         if not self.config.spelling_show_suggestions or not suggestions:
             return u''
